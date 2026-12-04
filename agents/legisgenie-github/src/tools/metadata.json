@@ -1,6 +1,0 @@
-{
-    "name": "legisgenie_github Tools",
-    "version": "1.5.0",
-    "description": "SOC 2 Development-control evidence tools for GitHub: one tool per check (branch protection, PR approvals, ticket linkage, CI, SAST, dependency and secret scanning, container images, access reviews, documentation and more) plus control loading and report generation.",
-    "config": {}
-}
