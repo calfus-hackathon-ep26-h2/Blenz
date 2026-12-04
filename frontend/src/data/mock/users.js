@@ -1,3 +1,11 @@
-export const DEMO_USERS = [
-  { id: 1, name: 'Aarav Admin',    email: 'admin@legisgenie.test',   password: 'Admin@123',   role: 'admin',              status: 'Active' },
-];
+const parseDemoUsers = () => {
+  try {
+    const users = JSON.parse(import.meta.env.VITE_DEMO_USERS ?? '[]');
+    return Array.isArray(users) ? users : [];
+  } catch {
+    console.error('VITE_DEMO_USERS in .env is not valid JSON.');
+    return [];
+  }
+};
+
+export const DEMO_USERS = parseDemoUsers();

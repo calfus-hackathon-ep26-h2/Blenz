@@ -12,10 +12,30 @@ It runs on **mock data** for now. The backend is not connected yet.
 
 ## 2. Setup
 
+**Install dependencies**
+
 ```bash
 cd frontend
 npm install
 ```
+
+**Create your env file**
+
+```bash
+cp .env.example .env
+```
+
+Open `frontend/.env` and replace the placeholder with your actual user. It is one line of JSON:
+
+```
+VITE_DEMO_USERS='[{"id":1,"name":"Your Name","email":"you@example.com","password":"change-me","role":"admin","status":"Active"}]'
+```
+
+- `role` is one of `admin`, `compliance_manager` or `auditor`.
+- For more users, add more `{ ... }` objects to the array, separated by commas.
+- `.env` is git-ignored. Never commit it.
+
+> `VITE_` variables are bundled into the browser build, so this is for local demos only. Real users and passwords must come from the backend.
 
 ## 3. Start
 
@@ -23,15 +43,9 @@ npm install
 npm run dev
 ```
 
-Open **http://localhost:5173**.
+Open **http://localhost:5173** and log in with the email and password you set in `.env`.
 
-## 4. Log in
-
-| Email | Password | Role |
-|---|---|---|
-| admin@legisgenie.test | Admin@123 | Admin |
-
-These are test credentials from `src/data/mock/users.js`. Add more users and roles there.
+If you change `.env`, stop the server (Ctrl+C) and run `npm run dev` again.
 
 ## Other commands
 

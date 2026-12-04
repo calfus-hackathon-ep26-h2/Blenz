@@ -32,10 +32,16 @@ Browser ──► frontend (:5173)          (mock data today)
 ```bash
 cd frontend
 npm install
+cp .env.example .env
+```
+
+Edit `frontend/.env` and set your login user, then start the app:
+
+```bash
 npm run dev
 ```
 
-Open http://localhost:5173 and log in with `admin@legisgenie.test` / `Admin@123`.
+Open http://localhost:5173 and log in with the user from `.env`.
 Full guide and troubleshooting: [frontend/README.md](frontend/README.md).
 
 ### Infrastructure and backend (Docker)
