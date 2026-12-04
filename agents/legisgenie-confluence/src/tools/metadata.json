@@ -1,0 +1,6 @@
+{
+    "name": "legisgenie_confluence Tools",
+    "version": "1.0.0",
+    "description": "Confluence evidence collection and SOC 2 policy assessment tools for LegisGenie.",
+    "config": {}
+}
