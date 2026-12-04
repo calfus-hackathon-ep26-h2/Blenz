@@ -1,0 +1,37 @@
+{
+    "name": "legisgenie_github",
+    "version": "1.5.0",
+    "description": "Scans Git repositories against the Development department's SOC 2 Type 2 controls and reports issues, evidence and gaps per control.",
+    "config": {
+        "triggers": [
+            {
+                "name": "backend_api_url",
+                "type": "str",
+                "required": true,
+                "description": "LegisGenie backend URL that returns the GitHub token from Nango, e.g. http://localhost:8000",
+                "friendly_name": "Backend API URL"
+            },
+            {
+                "name": "connection_id",
+                "type": "str",
+                "required": true,
+                "description": "Nango connection ID for GitHub. The GitHub token is fetched from Nango through the LegisGenie backend.",
+                "friendly_name": "Connection ID"
+            },
+            {
+                "name": "integration",
+                "type": "str",
+                "required": true,
+                "description": "Nango integration key, e.g. github-pat.",
+                "friendly_name": "Integration"
+            },
+            {
+                "name": "extras",
+                "type": "textarea",
+                "required": false,
+                "description": "Other settings as JSON, e.g. {\"owner\": \"Hari2352428\", \"repos\": \"pharmalink-api, medipay-api\", \"lookback_days\": 90}. Keys: owner (default: the token's GitHub account), repos (default: all), lookback_days (90), control_ids, include_archived, include_forks, min_approvals, max_prs, ticket_pattern, bug_label.",
+                "friendly_name": "Extras (JSON)"
+            }
+        ]
+    }
+}
