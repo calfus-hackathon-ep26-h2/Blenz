@@ -1,33 +1,64 @@
-# Hackathon
+# LegisGenie
 
-LegisGenie backend and the infrastructure it runs on.
+LegisGenie is a compliance automation platform. It connects to the tools your organization already uses (Jira, Confluence, AWS, GitHub), checks them against compliance requirements, and shows the findings, reports and evidence in one web console.
+
+Compliance work is usually manual: teams collect screenshots, export settings and chase owners across many systems before every audit. LegisGenie automates that. Connect your tools once, run a scan, and see where you stand.
+
+## What it does
+
+- **Connect your tools:** securely link Jira, Confluence, AWS and GitHub. Credentials are stored and refreshed for you.
+- **Scan for compliance:** agents review each connected system and flag gaps against your requirements.
+- **Track findings:** see what failed, where, and how serious it is, grouped by project.
+- **Keep evidence:** store the proof collected during each scan so it is ready for auditors.
+- **Generate reports:** produce compliance reports you can share with managers and auditors.
+- **Control access:** admins, compliance managers and auditors each see and do only what their role allows.
+
+LegisGenie currently covers the IT compliance domain.
+
+## Project structure
 
 ```
-backend/   FastAPI service that returns credentials for Nango connections
-setup/     docker compose stack: postgres, redis, minio, nango, backend
-ui/        frontend (placeholder)
-.claude/   shared Claude Code skills for this project
+backend/    API service
+frontend/   Web console
+agents/     Compliance agents
+setup/      Docker setup for supporting services
 ```
 
-## Quick start
+## Getting started
+
+### 1. Start the services
 
 ```bash
 cd setup
-./init-env.sh                      # generates setup/.env with random secrets
+./init-env.sh
 docker compose up -d --build
 ```
 
-- Nango dashboard: http://localhost:3003
-- Backend API docs: http://localhost:8000/docs
-
-Details: [setup/README.md](setup/README.md), [backend/README.md](backend/README.md).
-
-## Development
+### 2. Start the backend
 
 ```bash
 cd backend
 pip install -r requirements.txt
-pytest
+cp .env.example .env
+python -m app
 ```
 
-Secrets live only in `setup/.env` and `backend/.env`. Both are git-ignored. Commit the `.env.example` files, never the `.env` files.
+API docs: http://127.0.0.1:8000/docs
+
+### 3. Start the frontend
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open http://localhost:5173.
+
+## More details
+
+- [setup/README.md](setup/README.md)
+- [backend/README.md](backend/README.md)
+- [frontend/README.md](frontend/README.md)
+
+Secrets live only in `setup/.env` and `backend/.env`, which are git-ignored. Never commit them.
