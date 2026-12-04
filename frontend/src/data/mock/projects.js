@@ -1,0 +1,8 @@
+export const projectsMock = [
+  { id: 'p-1', name: 'Payments API',    description: 'Card and UPI payment processing services.',      owner: 'Meera Manager', sources: ['GitHub', 'AWS', 'Jira'],        score: 94, openFindings: 3,  critical: 0, lastScan: 'Dec 4, 9:10 AM',   status: 'Compliant' },
+  { id: 'p-2', name: 'Mobile App',      description: 'Customer-facing iOS and Android applications.',  owner: 'Rohan Iyer',    sources: ['Jira', 'Confluence', 'GitHub'], score: 81, openFindings: 11, critical: 0, lastScan: 'Dec 3, 6:30 PM',   status: 'Needs review' },
+  { id: 'p-3', name: 'Data Platform',   description: 'Data lake, pipelines and analytics storage.',    owner: 'Sneha Rao',     sources: ['AWS', 'GitHub'],                score: 62, openFindings: 24, critical: 4, lastScan: 'Dec 3, 2:12 PM',   status: 'At risk' },
+  { id: 'p-4', name: 'Customer Portal', description: 'Self-service web portal for customers.',         owner: 'Karan Shah',    sources: ['GitHub', 'Confluence'],         score: 90, openFindings: 5,  critical: 0, lastScan: 'Dec 2, 11:40 AM',  status: 'Compliant' },
+  { id: 'p-5', name: 'Internal Tools',  description: 'Admin consoles and employee tooling.',           owner: 'Divya Nair',    sources: ['Jira', 'GitHub'],               score: 88, openFindings: 6,  critical: 0, lastScan: 'Dec 1, 4:05 PM',   status: 'Compliant' },
+  { id: 'p-6', name: 'Analytics',       description: 'Reporting dashboards and BI workloads.',         owner: 'Vikram Joshi',  sources: ['AWS', 'Confluence'],            score: 77, openFindings: 9,  critical: 1, lastScan: 'Nov 30, 10:20 AM', status: 'Needs review' },
+];
