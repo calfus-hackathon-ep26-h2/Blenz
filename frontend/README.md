@@ -1,22 +1,78 @@
-# LegisGenie frontend
+# LegisGenie Frontend
 
-React + Vite, Bootstrap (components) + Tailwind (layout/spacing, preflight off).
+React web app for LegisGenie: dashboard, projects, reports, evidences and settings.
+It runs on **mock data** for now. The backend is not connected yet.
+
+**Stack:** React 19 · Vite · React Router · Bootstrap (components) · Tailwind (layout and spacing)
+
+## 1. Prerequisites
+
+- Node.js 20 or newer (`node -v`)
+- npm (comes with Node)
+
+## 2. Setup
 
 ```bash
+cd frontend
 npm install
-npm run dev      # http://localhost:5173
 ```
 
-## Change the theme
-Edit the three RGB variables at the top of `src/styles/theme.css` – Tailwind and Bootstrap both follow.
+## 3. Start
 
-## Test logins (mock – see src/data/mock/users.js)
+```bash
+npm run dev
+```
+
+Open **http://localhost:5173**.
+
+## 4. Log in
+
 | Email | Password | Role |
 |---|---|---|
-| admin@legisgenie.test | Admin@123 | Admin (everything + Settings) |
-| manager@legisgenie.test | Manager@123 | Compliance Manager (run scans, sync) |
-| auditor@legisgenie.test | Auditor@123 | Auditor (read-only) |
+| admin@legisgenie.test | Admin@123 | Admin |
 
-## Connecting the backend
-All data goes through `src/services/api.js`. Replace each function's mock return with a `fetch()`; pages don't change.
-Mock data lives in `src/data/mock/`.
+These are test credentials from `src/data/mock/users.js`. Add more users and roles there.
+
+## Other commands
+
+| Command | What it does |
+|---|---|
+| `npm run build` | Production build into `dist/` |
+| `npm run preview` | Serve the production build locally |
+
+## Troubleshooting
+
+- **`Cannot find module .../node_modules/dist/node/cli.js`**: `node_modules` was copied from another folder and its links broke. Fix:
+  ```bash
+  rm -rf node_modules
+  npm install
+  ```
+- **Port 5173 is in use**: stop the other process, or run `npm run dev -- --port 5174`.
+
+## Project structure
+
+```
+src/
+├── styles/        theme.css (colours), components.css, index.css
+├── layouts/       MainLayout: header + sidebar + page, used by every page
+├── components/
+│   ├── layout/    Sidebar, Header, ProfileMenu, DomainSwitcher
+│   └── common/    ProjectCard, StatCard, DataTable, Modal, Tabs ...
+├── pages/         Dashboard, Projects, ProjectDetail, Reports, Evidences, Settings, auth/Login
+├── config/        navigation.js, domains.js, roles.js
+├── context/       AuthContext (login session)
+├── services/      api.js (all data access)
+├── data/mock/     mock data, one file per page
+├── hooks/         useFetch
+└── routes/        AppRoutes, ProtectedRoute
+```
+
+## Common changes
+
+**Change the theme colours:** edit the three RGB variables at the top of `src/styles/theme.css`. Tailwind and Bootstrap both follow. Indigo and Slate presets are listed in that file.
+
+**Add a sidebar link:** add an item in `src/config/navigation.js`. Use `roles: ['admin']` to restrict it, or `bottom: true` on a section to pin it to the bottom.
+
+**Add a domain:** add an entry in `src/config/domains.js`. Only IT exists now.
+
+**Connect the backend:** every page gets its data through `src/services/api.js`. Replace each function's mock return with a `fetch()` call. Pages do not change.
