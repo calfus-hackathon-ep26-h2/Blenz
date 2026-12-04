@@ -1,0 +1,187 @@
+# Infra stack: postgres (+ redis for nango), minio, nango.
+# The app (ui / backend) is not part of this file.
+#
+#   cp .env.example .env   (or ./init-env.sh to generate secrets)
+#   docker compose up -d
+#
+# Host access (loopback only, no gateway):
+#   nango dashboard + API   http://localhost:3003   (NANGO_PORT)
+#   nango connect UI        http://localhost:3009   (NANGO_CONNECT_PORT)
+#   minio S3 API            http://localhost:9100   (MINIO_API_PORT)
+#   minio console           http://localhost:9101   (MINIO_CONSOLE_PORT)
+#   postgres                127.0.0.1:5433         (POSTGRES_PORT)
+
+name: ${COMPOSE_PROJECT_NAME:-hackathon}
+
+x-restart: &restart
+  restart: unless-stopped
+
+services:
+  # ---------------------------------------------------------------- data
+  postgres:
+    image: postgres:16-alpine
+    <<: *restart
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+      # consumed by postgres/init-databases.sh
+      NANGO_DB_NAME: ${NANGO_DB_NAME}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./postgres/init-databases.sh:/docker-entrypoint-initdb.d/10-init-databases.sh:ro
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks: [internal]
+
+  redis:
+    image: redis:7-alpine
+    <<: *restart
+    command: ["redis-server", "--save", "60", "1", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [internal]
+
+  minio:
+    build:
+      context: ./minio
+      args:
+        MINIO_IMAGE: ${MINIO_IMAGE:-cgr.dev/chainguard/minio:latest}
+        MC_IMAGE: ${MC_IMAGE:-cgr.dev/chainguard/minio-client:latest}
+    image: ${COMPOSE_PROJECT_NAME:-hackathon}-minio
+    <<: *restart
+    entrypoint: ["/usr/bin/minio"]
+    command: ["server", "/data", "--address", ":9000", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+      MINIO_BROWSER_REDIRECT_URL: ${MINIO_CONSOLE_URL}
+    volumes:
+      - minio_data:/data
+    ports:
+      - "127.0.0.1:${MINIO_API_PORT:-9100}:9000"
+      - "127.0.0.1:${MINIO_CONSOLE_PORT:-9101}:9001"
+    healthcheck:
+      test: ["CMD", "/usr/bin/mc", "ready", "--insecure", "local"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks: [internal]
+
+  minio-init:
+    # one-shot: creates the buckets (idempotent), then exits
+    image: ${COMPOSE_PROJECT_NAME:-hackathon}-minio
+    depends_on:
+      minio:
+        condition: service_healthy
+    restart: "no"
+    pull_policy: never
+    entrypoint: ["/bin/bash", "/init-buckets.sh"]
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+      MINIO_BUCKETS: ${MINIO_BUCKETS}
+    volumes:
+      - ./minio/init-buckets.sh:/init-buckets.sh:ro
+    networks: [internal]
+
+  # --------------------------------------------------------------- nango
+  nango:
+    image: nangohq/nango-server:${NANGO_VERSION:-hosted}
+    <<: *restart
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      NANGO_ENCRYPTION_KEY: ${NANGO_ENCRYPTION_KEY}
+      NANGO_DB_HOST: postgres
+      NANGO_DB_PORT: "5432"
+      NANGO_DB_USER: ${POSTGRES_USER}
+      NANGO_DB_PASSWORD: ${POSTGRES_PASSWORD}
+      NANGO_DB_NAME: ${NANGO_DB_NAME}
+      NANGO_DB_SSL: "false"
+      RECORDS_DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${NANGO_DB_NAME}
+      NANGO_REDIS_URL: redis://redis:6379
+      SERVER_PORT: "3003"
+      NANGO_SERVER_URL: ${NANGO_SERVER_URL}
+      NANGO_PUBLIC_SERVER_URL: ${NANGO_SERVER_URL}
+      NANGO_PUBLIC_CONNECT_URL: ${NANGO_CONNECT_URL}
+      FLAG_SERVE_CONNECT_UI: "true"
+      FLAG_AUTH_ENABLED: ${NANGO_AUTH_ENABLED:-false}
+      NANGO_DASHBOARD_USERNAME: ${NANGO_DASHBOARD_USERNAME:-}
+      NANGO_DASHBOARD_PASSWORD: ${NANGO_DASHBOARD_PASSWORD:-}
+      NANGO_LOGS_ENABLED: "false"
+      CSP_REPORT_ONLY: "true"
+      LOG_LEVEL: ${NANGO_LOG_LEVEL:-info}
+    ports:
+      # API + dashboard (3003) and connect UI (3009) are published straight to the host
+      - "127.0.0.1:${NANGO_PORT:-3003}:3003"
+      - "127.0.0.1:${NANGO_CONNECT_PORT:-3009}:3009"
+    networks: [internal]
+
+  # ------------------------------------------------------------- backend
+  # FastAPI app from ../backend. Reachable at http://localhost:8000 (docs at /docs).
+  backend:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+      args:
+        PYTHON_VERSION: ${PYTHON_VERSION:-3.12}
+    image: ${COMPOSE_PROJECT_NAME:-hackathon}-backend
+    <<: *restart
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio-init:
+        condition: service_completed_successfully
+      nango:
+        condition: service_started
+    environment:
+      BACKEND_START_CMD: ${BACKEND_START_CMD:-uvicorn app.main:app --host 0.0.0.0 --port 8000}
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      # S3 / MinIO: internal endpoint for the server, public one for presigned URLs
+      S3_ENDPOINT_URL: http://minio:9000
+      S3_PUBLIC_ENDPOINT_URL: ${S3_PUBLIC_URL}
+      S3_ACCESS_KEY: ${MINIO_ROOT_USER}
+      S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD}
+      S3_BUCKET: ${MINIO_DEFAULT_BUCKET}
+      S3_REGION: us-east-1
+      # Nango: internal address for the server, public URL for clients
+      NANGO_HOST: http://nango:3003
+      NANGO_PUBLIC_URL: ${NANGO_SERVER_URL}
+      NANGO_SECRET_KEY: ${NANGO_SECRET_KEY:-}
+      LEGISGENIE_API_KEY: ${LEGISGENIE_API_KEY:-}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,http://localhost:3000}
+      ROOT_PATH: ""
+    env_file:
+      - path: ./backend.env
+        required: false   # optional extras (OPENAI_API_KEY etc.)
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1', 8000), 3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+    networks: [internal]
+
+networks:
+  internal:
+
+volumes:
+  postgres_data:
+  redis_data:
+  minio_data:
