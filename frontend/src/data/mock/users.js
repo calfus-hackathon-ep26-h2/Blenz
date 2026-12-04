@@ -1,6 +1,11 @@
-// TEST CREDENTIALS ONLY – replace with real auth once the backend is ready.
-export const MOCK_USERS = [
-  { id: 1, name: 'Aarav Admin',    email: 'admin@legisgenie.test',   password: 'Admin@123',   role: 'admin',              status: 'Active' },
-  { id: 2, name: 'Meera Manager',  email: 'manager@legisgenie.test', password: 'Manager@123', role: 'compliance_manager', status: 'Active' },
-  { id: 3, name: 'Arjun Auditor',  email: 'auditor@legisgenie.test', password: 'Auditor@123', role: 'auditor',            status: 'Active' },
-];
+const parseDemoUsers = () => {
+  try {
+    const users = JSON.parse(import.meta.env.VITE_DEMO_USERS ?? '[]');
+    return Array.isArray(users) ? users : [];
+  } catch {
+    console.error('VITE_DEMO_USERS in .env is not valid JSON.');
+    return [];
+  }
+};
+
+export const DEMO_USERS = parseDemoUsers();

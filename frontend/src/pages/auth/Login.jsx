@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { MOCK_USERS } from '../../data/mock/users';
+import { DEMO_USERS } from '../../data/mock/users';
 import { ROLES } from '../../config/roles';
 
 export default function Login() {
@@ -51,7 +51,7 @@ export default function Login() {
 
         <div className="lg-card mt-3 p-3">
           <div className="lg-nav-title mb-2">Test accounts (click to fill)</div>
-          {MOCK_USERS.map((u) => (
+          {DEMO_USERS.map((u) => (
             <button
               key={u.id}
               type="button"

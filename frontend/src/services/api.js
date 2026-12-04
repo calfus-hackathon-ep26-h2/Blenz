@@ -1,6 +1,6 @@
 // Single data-access layer. Today it returns mock data from src/data/mock.
 // When the backend is ready, replace each function body with a fetch() call – pages don't change.
-import { MOCK_USERS } from '../data/mock/users';
+import { DEMO_USERS } from '../data/mock/users';
 import { dashboardMock } from '../data/mock/dashboard';
 import { projectsMock } from '../data/mock/projects';
 import { scansMock } from '../data/mock/scans';
@@ -15,7 +15,7 @@ const stripPassword = ({ password, ...user }) => user;
 
 export const api = {
   login: async (email, password) => {
-    const user = MOCK_USERS.find(
+    const user = DEMO_USERS.find(
       (u) => u.email.toLowerCase() === email.trim().toLowerCase() && u.password === password,
     );
     if (!user) throw new Error('Invalid email or password');
@@ -37,5 +37,5 @@ export const api = {
   runScan: (id) => respond({ projectId: id, status: 'Completed' }, 2500),
   getEvidences: () => respond(evidencesMock),
   getReports: () => respond(reportsMock),
-  getUsers: () => respond(MOCK_USERS.map(stripPassword)),
+  getUsers: () => respond(DEMO_USERS.map(stripPassword)),
 };
