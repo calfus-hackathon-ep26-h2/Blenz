@@ -1,0 +1,38 @@
+{
+    "name": "legisgenie_jira",
+    "version": "1.0.0",
+    "description": "Scans a Jira project for SOC 2 evidence (access reviews, offboarding, vulnerability and pen test remediation, training, change records, data subject requests) and reports a score with gaps and remediation.",
+    "config": {
+        "triggers": [
+            {
+                "name": "backend_api_url",
+                "type": "str",
+                "required": true,
+                "description": "LegisGenie backend URL that returns the Jira credentials from Nango, e.g. http://localhost:8000",
+                "friendly_name": "Backend API URL"
+            },
+            {
+                "name": "connection_id",
+                "type": "str",
+                "required": true,
+                "description": "Nango connection ID for Jira. The Atlassian email + API token are fetched from Nango through the LegisGenie backend.",
+                "friendly_name": "Connection ID"
+            },
+            {
+                "name": "integration",
+                "type": "str",
+                "required": true,
+                "description": "Nango integration key, e.g. jira.",
+                "friendly_name": "Integration"
+            },
+            {
+                "name": "extras",
+                "type": "textarea",
+                "required": false,
+                "description": "Other settings as JSON, e.g. {\"project_key\": \"GOAT\", \"as_of\": \"2026-12-04\"}. Keys: project_key (required: the Jira project to scan, e.g. TSS, GOAT, HPAY, PHRX, CLP), as_of (assessment date YYYY-MM-DD, default today), atlassian_url (default: ATLASSIAN_BASE_URL, e.g. https://<site>.atlassian.net).",
+                "friendly_name": "Extras (JSON)"
+            }
+        ]
+    },
+    "list_agent": true
+}
