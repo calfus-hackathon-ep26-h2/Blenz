@@ -53,6 +53,58 @@ If you change `.env`, stop the server (Ctrl+C) and run `npm run dev` again.
 |---|---|
 | `npm run build` | Production build into `dist/` |
 | `npm run preview` | Serve the production build locally |
+| `npm test` | Run all tests once |
+| `npm run test:watch` | Re-run tests as you edit |
+
+## Tests
+
+Tests live in `tests/` and mirror `src/`. They use Vitest and React Testing Library.
+They use their own fake users (set in `vite.config.js`), so they do not need your `.env`.
+
+### Run the tests
+
+```bash
+cd frontend
+npm install          # first time only
+npm test
+```
+
+A passing run ends with:
+
+```
+Test Files  12 passed (12)
+     Tests  48 passed (48)
+```
+
+### Useful variations
+
+| Goal | Command |
+|---|---|
+| Re-run automatically while you edit | `npm run test:watch` |
+| Run one file | `npx vitest run tests/config/roles.test.js` |
+| Run tests whose name contains a word | `npx vitest run -t "auditor"` |
+| Show every test name | `npx vitest run --reporter=verbose` |
+
+### Check that the tests really work
+
+A test that can never fail proves nothing. To confirm they catch bugs:
+
+1. Break something on purpose. In `src/config/roles.js`, change the auditor line to `can: ['run_scan']`.
+2. Run `npm test`. Two tests should fail: "keeps the auditor read-only" and "hides the Scan button from auditors".
+3. Undo the change and run `npm test` again. Everything should pass.
+
+### Add a test
+
+1. Create `tests/<area>/<Name>.test.jsx`, matching the path of the file in `src/`.
+2. For pages and components that use routing or login, use the helpers in `tests/utils/renderWithProviders.jsx`:
+   - `loginAs('admin' | 'manager' | 'auditor')` pretends that user is logged in.
+   - `renderWithProviders(<Page />, { route: '/projects' })` renders with the router and auth set up.
+3. Run `npm test`.
+
+### What is covered
+
+Roles and permissions, demo-user loading, the api layer, route protection, the login flow, sidebar visibility by role, project tiles and search, the project page, and the scan confirmation.
+Not covered yet: Dashboard, Reports, Evidences and Settings pages, and the header profile menu.
 
 ## Troubleshooting
 
@@ -79,6 +131,7 @@ src/
 ├── data/mock/     mock data, one file per page
 ├── hooks/         useFetch
 └── routes/        AppRoutes, ProtectedRoute
+tests/             test cases, same layout as src/
 ```
 
 ## Common changes
