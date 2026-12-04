@@ -18,7 +18,7 @@ from fastapi.responses import JSONResponse
 from app.core.auth import HEADER_NAME, AuthMiddleware
 from app.core.config import Settings, get_settings
 from app.db import create_engine, create_session_factory, create_tables
-from app.routes import auth, connections, connectors
+from app.routes import auth, connections, connectors, projects
 from app.services.catalog import CatalogCache
 from app.services.nango import NangoError
 from app.services.users import ensure_initial_admin
@@ -77,6 +77,7 @@ def create_app(
     app.include_router(auth.router)
     app.include_router(connections.router)
     app.include_router(connectors.router)
+    app.include_router(projects.router)
 
     return app
 

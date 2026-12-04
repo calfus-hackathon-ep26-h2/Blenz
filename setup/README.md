@@ -27,6 +27,19 @@ docker compose ps
 For development, run the frontend (`npm run dev` in `frontend/`) and backend (`python -m app` in `backend/`)
 directly and use the default infra-only command.
 
+## Database migrations
+
+Schema changes live in `migrations/` as numbered SQL files. Each file runs once, in order, inside a transaction, and is recorded in `schema_migrations`.
+
+```bash
+cd setup
+./migrate.sh            # apply pending migrations
+./migrate.sh --status   # list applied and pending
+```
+
+Run it after `docker compose up -d`, and again after pulling changes that add a file to `migrations/`.
+To change the schema, add a new file (`0002_<what>.sql`). Do not edit a migration that has already been applied.
+
 ## Endpoints (host)
 
 | URL | Service |
