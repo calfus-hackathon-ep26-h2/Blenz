@@ -2,7 +2,8 @@
 # The app (ui / backend) is not part of this file.
 #
 #   cp .env.example .env   (or ./init-env.sh to generate secrets)
-#   docker compose up -d
+#   docker compose up -d                 # infra only
+#   docker compose --profile app up -d --build   # also build and run ui and backend
 #
 # Host access (loopback only, no gateway):
 #   nango dashboard + API   http://localhost:3003   (NANGO_PORT)
@@ -27,6 +28,7 @@ services:
       POSTGRES_DB: ${POSTGRES_DB}
       # consumed by postgres/init-databases.sh
       NANGO_DB_NAME: ${NANGO_DB_NAME}
+      TEMPORAL_DB_NAME: ${TEMPORAL_DB_NAME:-temporal}
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./postgres/init-databases.sh:/docker-entrypoint-initdb.d/10-init-databases.sh:ro
@@ -95,6 +97,38 @@ services:
       - ./minio/init-buckets.sh:/init-buckets.sh:ro
     networks: [internal]
 
+  # ------------------------------------------------------------- temporal
+  # Workflow engine the Aetherion agents run on. Workers connect to localhost:${TEMPORAL_PORT}.
+  temporal:
+    image: temporalio/auto-setup:${TEMPORAL_VERSION:-1.24.2}
+    <<: *restart
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DB: postgres12
+      DB_PORT: "5432"
+      POSTGRES_SEEDS: postgres
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PWD: ${POSTGRES_PASSWORD}
+      DBNAME: ${TEMPORAL_DB_NAME:-temporal}
+      VISIBILITY_DBNAME: ${TEMPORAL_DB_NAME:-temporal}_visibility
+      DEFAULT_NAMESPACE: default
+    ports:
+      - "127.0.0.1:${TEMPORAL_PORT:-7233}:7233"
+    networks: [internal]
+
+  temporal-ui:
+    image: temporalio/ui:${TEMPORAL_UI_VERSION:-2.31.2}
+    <<: *restart
+    depends_on: [temporal]
+    environment:
+      TEMPORAL_ADDRESS: temporal:7233
+      TEMPORAL_CORS_ORIGINS: http://localhost:${TEMPORAL_UI_PORT:-8233}
+    ports:
+      - "127.0.0.1:${TEMPORAL_UI_PORT:-8233}:8080"
+    networks: [internal]
+
   # --------------------------------------------------------------- nango
   nango:
     image: nangohq/nango-server:${NANGO_VERSION:-hosted}
@@ -134,6 +168,7 @@ services:
   # ------------------------------------------------------------- backend
   # FastAPI app from ../backend. Reachable at http://localhost:8000 (docs at /docs).
   backend:
+    profiles: [app]
     build:
       context: ../backend
       dockerfile: Dockerfile
@@ -163,6 +198,9 @@ services:
       NANGO_PUBLIC_URL: ${NANGO_SERVER_URL}
       NANGO_SECRET_KEY: ${NANGO_SECRET_KEY:-}
       LEGISGENIE_API_KEY: ${LEGISGENIE_API_KEY:-}
+      SESSION_SECRET: ${SESSION_SECRET:-}
+      INITIAL_ADMIN_EMAIL: ${INITIAL_ADMIN_EMAIL:-}
+      INITIAL_ADMIN_PASSWORD: ${INITIAL_ADMIN_PASSWORD:-}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,http://localhost:3000}
       ROOT_PATH: ""
     env_file:
@@ -176,6 +214,23 @@ services:
       timeout: 5s
       retries: 6
       start_period: 20s
+    networks: [internal]
+
+  # ----------------------------------------------------------------- ui
+  # Vite React app from ../frontend, served by `vite preview`. Open http://localhost:${UI_PORT:-5173}.
+  # VITE_* values are baked in at build time, so change them and run `docker compose up -d --build ui`.
+  ui:
+    profiles: [app]
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile
+      args:
+        NODE_VERSION: ${NODE_VERSION:-22}
+        VITE_DEMO_USERS: ${VITE_DEMO_USERS:-}
+    image: ${COMPOSE_PROJECT_NAME:-hackathon}-ui
+    <<: *restart
+    ports:
+      - "127.0.0.1:${UI_PORT:-5173}:5173"
     networks: [internal]
 
 networks:

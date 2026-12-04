@@ -1,17 +1,32 @@
 import { useState } from 'react';
 import PageHeader from '../components/common/PageHeader';
 import ProjectCard from '../components/common/ProjectCard';
+import EmptyState from '../components/common/EmptyState';
 import Loader from '../components/common/Loader';
 import useFetch from '../hooks/useFetch';
+import useModuleId from '../hooks/useModuleId';
+import { findModule } from '../config/modules';
 import { api } from '../services/api';
 
 const STATUSES = ['All', 'Compliant', 'Needs review', 'At risk'];
 
 export default function Projects() {
-  const { data, loading } = useFetch(api.getProjects);
+  const moduleId = useModuleId();
+  const module = findModule(moduleId);
+  const { data, loading } = useFetch(() => api.getProjects(moduleId), [moduleId]);
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState('All');
   if (loading) return <Loader />;
+
+  const header = <PageHeader title="Projects" subtitle="Select a project to view its details and run a scan." />;
+  if (data.length === 0) {
+    return (
+      <>
+        {header}
+        <EmptyState icon="bi-folder2" title={`No projects in ${module.label} yet`} text="Projects appear here after a connector is set up and a scan runs." />
+      </>
+    );
+  }
 
   const q = query.trim().toLowerCase();
   const projects = data.filter(

@@ -9,6 +9,7 @@ from app.core.config import Settings
 from app.main import create_app
 
 API_KEY = "test-legisgenie-key"
+SESSION_SECRET = "test-session-secret"
 NANGO_SECRET = "test-nango-secret"
 
 
@@ -20,6 +21,7 @@ def build_client(handler: Callable[[httpx.Request], httpx.Response], api_key: st
         nango_host="http://nango.test",
         nango_secret_key=NANGO_SECRET,
         legisgenie_api_key=api_key,
+        session_secret=SESSION_SECRET,
     )
     app = create_app(settings=settings, nango_transport=httpx.MockTransport(handler))
     with TestClient(app) as client:

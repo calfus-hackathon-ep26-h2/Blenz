@@ -4,11 +4,13 @@ import DataTable from '../components/common/DataTable';
 import StatusBadge from '../components/common/StatusBadge';
 import Loader from '../components/common/Loader';
 import useFetch from '../hooks/useFetch';
+import useModuleId from '../hooks/useModuleId';
 import { api } from '../services/api';
 
 export default function Reports() {
-  const { data, loading } = useFetch(api.getReports);
-  const { data: projects } = useFetch(api.getProjects);
+  const moduleId = useModuleId();
+  const { data, loading } = useFetch(() => api.getReports(moduleId), [moduleId]);
+  const { data: projects } = useFetch(() => api.getProjects(moduleId), [moduleId]);
   const [project, setProject] = useState('All');
   if (loading) return <Loader />;
 
@@ -37,6 +39,7 @@ export default function Reports() {
             { key: 'action', label: '', render: (r) => r.status === 'Ready' && <button className="btn btn-sm btn-outline-primary"><i className="bi bi-download me-1" />Download</button> },
           ]}
           rows={rows}
+          empty="No reports yet."
         />
       </div>
     </>

@@ -1,8 +1,6 @@
 import { useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { DEMO_USERS } from '../../data/mock/users';
-import { ROLES } from '../../config/roles';
 
 export default function Login() {
   const { login, isAuthenticated } = useAuth();
@@ -48,21 +46,6 @@ export default function Login() {
           <input id="password" type="password" className="form-control mb-4" value={password} onChange={(e) => setPassword(e.target.value)} required />
           <button className="btn btn-primary w-100" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
         </form>
-
-        <div className="lg-card mt-3 p-3">
-          <div className="lg-nav-title mb-2">Test accounts (click to fill)</div>
-          {DEMO_USERS.map((u) => (
-            <button
-              key={u.id}
-              type="button"
-              className="btn btn-light w-100 text-start mb-1 flex justify-between"
-              onClick={() => { setEmail(u.email); setPassword(u.password); }}
-            >
-              <span>{u.email}</span>
-              <span className="text-muted fw-normal">{ROLES[u.role].label}</span>
-            </button>
-          ))}
-        </div>
       </div>
     </div>
   );

@@ -9,18 +9,21 @@ import Tabs from '../components/common/Tabs';
 import Loader from '../components/common/Loader';
 import ConfirmScanModal from '../components/common/ConfirmScanModal';
 import useFetch from '../hooks/useFetch';
+import useModuleId from '../hooks/useModuleId';
+import { modulePath } from '../config/modules';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../services/api';
 
 export default function ProjectDetail() {
   const { id } = useParams();
+  const moduleId = useModuleId();
   const { can } = useAuth();
   const [tab, setTab] = useState('overview');
   const [confirmOpen, setConfirmOpen] = useState(false);
-  const { data: p, loading } = useFetch(() => api.getProject(id), [id]);
+  const { data: p, loading } = useFetch(() => api.getProject(id, moduleId), [id, moduleId]);
 
   if (loading) return <Loader />;
-  if (!p) return <p className="text-muted">Project not found. <Link to="/projects">Back to projects</Link></p>;
+  if (!p) return <p className="text-muted">Project not found. <Link to={modulePath(moduleId, 'projects')}>Back to projects</Link></p>;
 
   const tabs = [
     { key: 'overview', label: 'Overview' },
@@ -31,7 +34,7 @@ export default function ProjectDetail() {
 
   return (
     <>
-      <Link to="/projects" className="text-muted text-decoration-none small"><i className="bi bi-arrow-left me-1" />Projects</Link>
+      <Link to={modulePath(moduleId, 'projects')} className="text-muted text-decoration-none small"><i className="bi bi-arrow-left me-1" />Projects</Link>
       <div className="mt-2" />
       <PageHeader
         title={p.name}

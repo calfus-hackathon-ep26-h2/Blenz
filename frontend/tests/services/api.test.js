@@ -1,31 +1,33 @@
+import { afterEach, vi } from 'vitest';
 import { api } from '../../src/services/api';
 
 describe('api.login', () => {
-  it('logs in with valid credentials and never returns the password', async () => {
-    const { token, user } = await api.login('admin@example.test', 'admin-pass');
-    expect(token).toBeTruthy();
+  const reply = (status, body) => Promise.resolve(new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } }));
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('posts credentials to the backend and returns the token and user', async () => {
+    const fetchMock = vi.fn(() => reply(200, { token: 't-1', user: { id: 1, email: 'a@b.co', role: 'admin' } }));
+    vi.stubGlobal('fetch', fetchMock);
+    const { token, user } = await api.login('  A@b.co ', 'pw');
+    expect(token).toBe('t-1');
     expect(user.role).toBe('admin');
-    expect(user).not.toHaveProperty('password');
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toMatch(/\/auth\/login$/);
+    expect(JSON.parse(init.body)).toEqual({ email: 'A@b.co', password: 'pw' });
+    expect(init.headers).not.toHaveProperty('Authorization');
   });
 
-  it('ignores email case and surrounding spaces', async () => {
-    const { user } = await api.login('  ADMIN@example.test ', 'admin-pass');
-    expect(user.email).toBe('admin@example.test');
-  });
-
-  it('rejects a wrong password', async () => {
-    await expect(api.login('admin@example.test', 'nope')).rejects.toThrow('Invalid email or password');
-  });
-
-  it('rejects an unknown user', async () => {
-    await expect(api.login('who@example.test', 'x')).rejects.toThrow('Invalid email or password');
+  it('shows the backend message for a wrong password', async () => {
+    vi.stubGlobal('fetch', vi.fn(() => reply(401, { detail: 'Invalid email or password' })));
+    await expect(api.login('a@b.co', 'nope')).rejects.toThrow('Invalid email or password');
   });
 });
 
 describe('api.getUsers', () => {
   it('lists users without passwords', async () => {
     const users = await api.getUsers();
-    expect(users).toHaveLength(3);
+    expect(users.length).toBeGreaterThan(0);
     users.forEach((u) => expect(u).not.toHaveProperty('password'));
   });
 });

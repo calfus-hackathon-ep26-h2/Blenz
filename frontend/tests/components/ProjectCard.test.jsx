@@ -22,7 +22,7 @@ describe('ProjectCard', () => {
 
   it('links to the project page', () => {
     renderCard();
-    expect(screen.getByRole('link')).toHaveAttribute('href', '/projects/p-9');
+    expect(screen.getByRole('link')).toHaveAttribute('href', '/m/it/projects/p-9');
   });
 
   it('hides the critical count when there are none', () => {

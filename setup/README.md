@@ -1,7 +1,8 @@
 # Infra setup
 
-Services: **postgres**, **redis** (for nango), **minio**, **nango**, **backend**. No gateway: every
-service is published on a loopback port.
+Services: **postgres**, **redis** (for nango), **minio**, **nango**, **temporal** (+ UI). These start by default.
+Optional, behind the `app` profile: **ui** (Vite app) and **backend** (FastAPI).
+No gateway: every service is published on a loopback port.
 
 ```
 setup/
@@ -11,16 +12,20 @@ setup/
 └── postgres/  init-databases.sh   (creates the nango DB)
 ```
 
-The backend image is built from `../backend` (its own `Dockerfile`).
+The ui and backend images are built only with `--profile app`. Without it, compose skips building them.
 
 ## Run
 
 ```bash
 cd setup
-./init-env.sh                      # creates .env with random passwords + Nango encryption key
-docker compose up -d
+./init-env.sh                                  # creates .env with random passwords + Nango encryption key
+docker compose up -d                           # infra only
+docker compose --profile app up -d --build     # infra + ui + backend
 docker compose ps
 ```
+
+For development, run the frontend (`npm run dev` in `frontend/`) and backend (`python -m app` in `backend/`)
+directly and use the default infra-only command.
 
 ## Endpoints (host)
 
@@ -46,6 +51,12 @@ Ports are configurable in `.env` (`NANGO_PORT`, `NANGO_CONNECT_PORT`, `MINIO_API
 - **MinIO**: `minio/minio` is no longer pullable from Docker Hub, so the image is built from Chainguard's
   `minio` + `minio-client` (override with `MINIO_IMAGE` / `MC_IMAGE`). Buckets in `MINIO_BUCKETS` are
   created by the `minio-init` one-shot.
+- **Temporal**: workflow engine for the agents. gRPC on `localhost:7233` (`TEMPORAL_PORT`), UI at
+  http://localhost:8233 (`TEMPORAL_UI_PORT`). Its databases `temporal` and `temporal_visibility` sit in
+  the same Postgres. The `default` namespace is created on first start.
+- **UI** (`--profile app`): http://localhost:5173 (`UI_PORT`). Built from `../frontend`. `VITE_DEMO_USERS` in `.env`
+  sets the demo login and is baked into the build, so rebuild with `docker compose --profile app up -d --build ui` after changes.
+- **Backend** (`--profile app`): http://localhost:8000/docs (`BACKEND_PORT`). Built from `../backend`.
 - Reset everything (deletes data): `docker compose down -v`.
-- Backend (optional, run directly): `cd ../backend && uvicorn app.main:app`. It reads `NANGO_HOST`
+- Backend (run directly, recommended during development): `cd ../backend && python -m app`. It reads `NANGO_HOST`
   (default `http://localhost:3003`) and `NANGO_SECRET_KEY`.

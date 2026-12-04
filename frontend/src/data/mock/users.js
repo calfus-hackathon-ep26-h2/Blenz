@@ -8,4 +8,5 @@ const parseDemoUsers = () => {
   }
 };
 
-export const DEMO_USERS = parseDemoUsers();
+// Passwords are never kept in the bundle: sign-in is checked by the backend.
+export const DEMO_USERS = parseDemoUsers().map(({ password, ...user }) => user);

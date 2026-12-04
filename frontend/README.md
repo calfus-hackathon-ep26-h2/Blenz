@@ -122,24 +122,37 @@ src/
 ├── styles/        theme.css (colours), components.css, index.css
 ├── layouts/       MainLayout: header + sidebar + page, used by every page
 ├── components/
-│   ├── layout/    Sidebar, Header, ProfileMenu, DomainSwitcher
-│   └── common/    ProjectCard, StatCard, DataTable, Modal, Tabs ...
-├── pages/         Dashboard, Projects, ProjectDetail, Reports, Evidences, Settings, auth/Login
-├── config/        navigation.js, domains.js, roles.js
+│   ├── layout/    Sidebar (modules and their sections), Header, ProfileMenu
+│   └── common/    ProjectCard, StatCard, DataTable, EmptyState, Modal, Tabs ...
+├── pages/         Dashboard, Projects, ProjectDetail, Reports, Evidences,
+│                  Connectors, Billing, Settings, auth/Login
+├── config/        modules.js (modules, sections, paths), navigation.js, roles.js
 ├── context/       AuthContext (login session)
-├── services/      api.js (all data access)
-├── data/mock/     mock data, one file per page
-├── hooks/         useFetch
-└── routes/        AppRoutes, ProtectedRoute
+├── services/      api.js (all data access; module-scoped functions)
+├── data/mock/     mock data; modules.js maps each module to its data
+├── hooks/         useFetch, useModuleId
+└── routes/        AppRoutes, ModuleRoute, ProtectedRoute
 tests/             test cases, same layout as src/
 ```
+
+## Modules and routes
+
+Every module (HR, Admin, IT, Labour, Compliance) has the same six sections:
+Dashboard, Projects, Reports, Evidences, Connectors and Billing (admin only).
+
+- URLs: `/m/<module>/<section>`, for example `/m/it/projects` or `/m/hr/billing`.
+- The sidebar lists the modules. The open module expands to show its sections.
+- Only IT has mock data. The other modules show empty states, so their layout is complete.
+- Old links such as `/dashboard` and `/projects` redirect to the IT module.
 
 ## Common changes
 
 **Change the theme colours:** edit the three RGB variables at the top of `src/styles/theme.css`. Tailwind and Bootstrap both follow. Indigo and Slate presets are listed in that file.
 
-**Add a sidebar link:** add an item in `src/config/navigation.js`. Use `roles: ['admin']` to restrict it, or `bottom: true` on a section to pin it to the bottom.
+**Add a module:** add an entry to `MODULES` in `src/config/modules.js`, and add its data to `src/data/mock/modules.js` if it has mock data.
 
-**Add a domain:** add an entry in `src/config/domains.js`. Only IT exists now.
+**Add a section to every module:** add an entry to `MODULE_SECTIONS` in `src/config/modules.js`, add a page, and register the route under `/m/:moduleId` in `src/routes/AppRoutes.jsx`.
+
+**Restrict a link to some roles:** add `roles: ['admin']` to the item in `MODULE_SECTIONS` or `SETTINGS_LINK`.
 
 **Connect the backend:** every page gets its data through `src/services/api.js`. Replace each function's mock return with a `fetch()` call. Pages do not change.

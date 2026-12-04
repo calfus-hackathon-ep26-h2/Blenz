@@ -67,6 +67,21 @@ X-LegisGenie-API-Key: {LEGISGENIE_API_KEY}
   `force_refresh=true` once and retries.
 - `GITHUB_TOKEN` is only a fallback for local testing when no connection ID is set.
 
+## Local Temporal
+
+The agent runs on your machine and connects to the Temporal server in `setup/docker-compose.yml`
+(`docker compose up -d temporal temporal-ui`, UI at http://localhost:8233).
+
+The CLI keeps a hosted target in `~/.config/aetherion/config.json`, and that overrides `.env`.
+Set the target on the command line for local runs:
+
+```bash
+AETHERION_TARGET_HOST=http://localhost:7233 AETHERION_NAMESPACE=default aetherion run
+```
+
+Use the `http://` form. The bare `localhost:7233` fails with a TLS error, because the SDK
+connects with TLS unless it's given a URL scheme.
+
 ## Setup
 
 ```bash

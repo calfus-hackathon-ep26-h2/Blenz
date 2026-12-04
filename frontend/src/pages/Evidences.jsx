@@ -4,12 +4,15 @@ import PageHeader from '../components/common/PageHeader';
 import DataTable from '../components/common/DataTable';
 import Loader from '../components/common/Loader';
 import useFetch from '../hooks/useFetch';
+import useModuleId from '../hooks/useModuleId';
+import { modulePath } from '../config/modules';
 import { api } from '../services/api';
 
 const unique = (rows, key) => [...new Set(rows.map((r) => r[key]))];
 
 export default function Evidences() {
-  const { data, loading } = useFetch(api.getEvidences);
+  const moduleId = useModuleId();
+  const { data, loading } = useFetch(() => api.getEvidences(moduleId), [moduleId]);
   const [project, setProject] = useState('All');
   const [source, setSource] = useState('All');
   if (loading) return <Loader />;
@@ -37,7 +40,7 @@ export default function Evidences() {
             { key: 'name', label: 'Evidence', render: (r) => <strong>{r.name}</strong> },
             { key: 'type', label: 'Type' },
             { key: 'source', label: 'Source' },
-            { key: 'project', label: 'Project', render: (r) => <Link to={`/projects/${r.projectId}`}>{r.project}</Link> },
+            { key: 'project', label: 'Project', render: (r) => <Link to={modulePath(moduleId, `projects/${r.projectId}`)}>{r.project}</Link> },
             { key: 'scanId', label: 'Scan' },
             { key: 'finding', label: 'Finding' },
             { key: 'collected', label: 'Collected' },

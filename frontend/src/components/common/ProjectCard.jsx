@@ -1,10 +1,13 @@
 import { Link } from 'react-router-dom';
 import StatusBadge from './StatusBadge';
 import SourceIcons from './SourceIcons';
+import useModuleId from '../../hooks/useModuleId';
+import { modulePath } from '../../config/modules';
 
 export default function ProjectCard({ project: p }) {
+  const moduleId = useModuleId();
   return (
-    <Link to={`/projects/${p.id}`} className="lg-card lg-card-link d-block h-100 text-decoration-none text-reset">
+    <Link to={modulePath(moduleId, `projects/${p.id}`)} className="lg-card lg-card-link d-block h-100 text-decoration-none text-reset">
       <div className="flex items-start justify-between gap-2 mb-1">
         <h2 className="h6 fw-bold mb-0">{p.name}</h2>
         <StatusBadge value={p.status} />

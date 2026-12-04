@@ -1,6 +1,6 @@
 # LegisGenie (Blenz)
 
-A compliance platform. It connects to the tools a company already uses (Jira, Confluence, AWS, GitHub), scans them, and reports findings and evidence. Current scope: the **IT** domain.
+A compliance platform. It connects to the tools a company already uses (Jira, Confluence, AWS, GitHub), scans them, and reports findings and evidence. Modules: HR, Admin, IT, Labour and Compliance. Each has dashboard, projects, reports, evidences, connectors and billing.
 
 ## Repository layout
 
@@ -8,7 +8,7 @@ A compliance platform. It connects to the tools a company already uses (Jira, Co
 frontend/   React web app (dashboard, projects, reports, evidences, settings)
 backend/    FastAPI service that returns credentials for Nango connections
 agents/     LegisGenie agents (placeholder)
-setup/      Docker compose stack: postgres, redis, minio, nango, backend
+setup/      Docker compose stack: postgres, redis, minio, nango, temporal (ui and backend behind --profile app)
 ```
 
 ## How it fits together
@@ -49,8 +49,10 @@ Full guide and troubleshooting: [frontend/README.md](frontend/README.md).
 ```bash
 cd setup
 ./init-env.sh                     # generates setup/.env with random secrets
-docker compose up -d --build
+docker compose up -d              # infra only: postgres, redis, minio, nango, temporal
 ```
+
+The `ui` and `backend` images are not built by default. For development, run them manually (`npm run dev` in `frontend/`, `python -m app` in `backend/`). To run them in containers too, use `docker compose --profile app up -d --build`.
 
 Then open the Nango dashboard, copy the environment's secret key into `NANGO_SECRET_KEY` in `setup/.env`, and restart the backend.
 
@@ -58,7 +60,9 @@ Then open the Nango dashboard, copy the environment's secret key into `NANGO_SEC
 |---|---|
 | http://localhost:3003 | Nango dashboard and API |
 | http://localhost:3009 | Nango Connect UI |
+| http://localhost:5173 | Frontend (`npm run dev`, or the `ui` container with `--profile app`) |
 | http://localhost:8000/docs | Backend API docs |
+| http://localhost:8233 | Temporal UI |
 | http://localhost:9101 | MinIO console |
 
 More: [setup/README.md](setup/README.md) · [backend/README.md](backend/README.md)
@@ -69,7 +73,7 @@ More: [setup/README.md](setup/README.md) · [backend/README.md](backend/README.m
 |---|---|
 | Infra (compose stack) | Working |
 | Backend: Nango credential endpoint | Working, tested |
-| Frontend | UI built on mock data, not yet wired to the backend |
+| Frontend | UI built on mock data, not yet wired to the backend. Runs with `npm run dev` or the `ui` service (`--profile app`) |
 | Agents | Not started |
 
 ## Working in this repo

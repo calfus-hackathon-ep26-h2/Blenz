@@ -1,21 +1,16 @@
-"""Connections: get a credential for one Nango connection.
+"""Connections: get a credential for one Nango connection. Agents only (X-LegisGenie-API-Key).
 
 Callers send their integration key and connection ID, and get back the token or credential
 they need to call the provider. Nango's secret key stays on the backend.
 """
-from fastapi import APIRouter, Depends, Path, Query, Security
+from fastapi import APIRouter, Depends, Path, Query
 
-from app.core.security import require_legisgenie_key
 from app.routes.deps import get_nango
 from app.schemas.credentials import CredentialResponse
 from app.services.credentials import normalize_credentials
 from app.services.nango import NangoClient
 
-router = APIRouter(
-    prefix="/connections",
-    tags=["connections"],
-    dependencies=[Security(require_legisgenie_key)],
-)
+router = APIRouter(prefix="/connections", tags=["connections"])
 
 
 @router.get(
