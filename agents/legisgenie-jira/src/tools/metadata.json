@@ -1,0 +1,6 @@
+{
+    "name": "legisgenie_jira Tools",
+    "version": "1.0.0",
+    "description": "Jira evidence collection and SOC 2 assessment tools for LegisGenie.",
+    "config": {}
+}
