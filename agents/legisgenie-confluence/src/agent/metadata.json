@@ -1,0 +1,38 @@
+{
+    "name": "legisgenie_confluence",
+    "version": "1.0.0",
+    "description": "Scans a Confluence space for the SOC 2 policy documents an auditor expects (missing, draft or stale) and reports a score with gaps and remediation.",
+    "config": {
+        "triggers": [
+            {
+                "name": "backend_api_url",
+                "type": "str",
+                "required": true,
+                "description": "LegisGenie backend URL that returns the Confluence credentials from Nango, e.g. http://localhost:8000",
+                "friendly_name": "Backend API URL"
+            },
+            {
+                "name": "connection_id",
+                "type": "str",
+                "required": true,
+                "description": "Nango connection ID for Confluence. The Atlassian email + API token are fetched from Nango through the LegisGenie backend.",
+                "friendly_name": "Connection ID"
+            },
+            {
+                "name": "integration",
+                "type": "str",
+                "required": true,
+                "description": "Nango integration key, e.g. confluence-basic.",
+                "friendly_name": "Integration"
+            },
+            {
+                "name": "extras",
+                "type": "textarea",
+                "required": false,
+                "description": "Other settings as JSON, e.g. {\"space_key\": \"GOAT\", \"as_of\": \"2026-12-04\"}. Keys: space_key (required: the Confluence space to scan, e.g. TSS, GOAT, HPAY, PHRX, CLP), as_of (assessment date YYYY-MM-DD, default today), atlassian_url (default: ATLASSIAN_BASE_URL, e.g. https://<site>.atlassian.net).",
+                "friendly_name": "Extras (JSON)"
+            }
+        ]
+    },
+    "list_agent": true
+}
